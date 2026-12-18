@@ -51,9 +51,11 @@ console.info('\nOpen the CMS of a site in Chrome, Edge or another Chromium brows
 console.info('"Work with Local Repository", then the folder of this repository:\n');
 console.info(`  CMS server    ${origin(CMS_PORT)}/sveltia-cms.js`);
 
-for (const [key, { label, port }] of Object.entries(sites)) {
+for (const [key, { label, port, adminPage }] of Object.entries(sites)) {
 	if (all || wanted.has(key)) {
-		console.info(`  ${label.padEnd(13)} ${origin(port)}/  admin: ${origin(port)}/admin/${query}`);
+		console.info(
+			`  ${label.padEnd(13)} ${origin(port)}/  admin: ${origin(port)}${adminPage}${query}`
+		);
 	}
 }
 

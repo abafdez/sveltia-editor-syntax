@@ -67,12 +67,13 @@ pnpm check           # Prettier and ESLint on this repository's own files
 ```
 
 - Open the admin page of the site: `http://localhost:5343/admin/` (Hugo),
-  `http://localhost:5341/admin/index.html` (SvelteKit), `http://localhost:5342/admin/` (Astro). Choose "Work
+  `http://localhost:5341/admin/index.html` (SvelteKit), `http://localhost:5342/admin/index.html` (Astro: the dev servers of SvelteKit and Astro
+  don't serve `/admin/` itself). Choose "Work
   with Local Repository" and pick the root of this repository (the folder that holds `.git`): the
   collection paths are relative to it.
 - Ports, with their environment variables: CMS 5340 (`CMS_PORT`), SvelteKit 5341
   (`SVELTEKIT_PORT`), Astro 5342 (`ASTRO_PORT`), Hugo 5343 (`HUGO_PORT`). If the CMS port changes,
-  open the admin page as `/admin/?cms=http://localhost:<port>`.
+  add `?cms=http://localhost:<port>` to the admin page's address (`pnpm dev` prints it).
 - `pnpm run setup` repeats the setup (`--rebuild` builds again). Plain `pnpm setup` is a pnpm
   command, not this one.
 - `hugo-extended` downloads the Hugo binary from GitHub when it is installed.

@@ -24,7 +24,7 @@ export const CMS_PORT = port('CMS_PORT', 5340);
 
 /**
  * The three sites: the folder of each, the folder of its admin page, and its development server.
- * @type {Record<'astro' | 'hugo' | 'sveltekit', { name: string, label: string, dir: string, adminDir: string, port: number, dev: string[], build: string[] }>}
+ * @type {Record<'astro' | 'hugo' | 'sveltekit', { name: string, label: string, dir: string, adminDir: string, adminPage: string, port: number, dev: string[], build: string[] }>}
  */
 export const sites = {
 	astro: {
@@ -32,6 +32,8 @@ export const sites = {
 		label: 'Astro + MDX',
 		dir: 'sites/astro-mdx',
 		adminDir: 'sites/astro-mdx/public/admin',
+		// Astro's dev server doesn't serve the index file of a folder in `public/`
+		adminPage: '/admin/index.html',
 		port: port('ASTRO_PORT', 5342),
 		dev: ['astro', 'dev', '--port', String(port('ASTRO_PORT', 5342))],
 		build: ['astro', 'build']
@@ -41,6 +43,7 @@ export const sites = {
 		label: 'Hugo',
 		dir: 'sites/hugo',
 		adminDir: 'sites/hugo/static/admin',
+		adminPage: '/admin/',
 		port: port('HUGO_PORT', 5343),
 		dev: [
 			'hugo',
@@ -59,6 +62,8 @@ export const sites = {
 		label: 'SvelteKit + mdsvex',
 		dir: 'sites/sveltekit-mdsvex',
 		adminDir: 'sites/sveltekit-mdsvex/static/admin',
+		// Nor does Vite's, for a folder in `static/`
+		adminPage: '/admin/index.html',
 		port: port('SVELTEKIT_PORT', 5341),
 		dev: ['vite', 'dev', '--port', String(port('SVELTEKIT_PORT', 5341)), '--strictPort'],
 		build: ['vite', 'build']
