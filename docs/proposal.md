@@ -60,7 +60,10 @@ Deprecated aliases, returning what 5.11 did: `findMdxTokens`, `findMdxIssue`, `$
 - Every tag component gets the hidden fields `__tag_source` (the tag as read) and, with a variant,
   `__tag_variant`.
 
-## The bug found in 5.11, and its fix
+## A bug found in 5.11, and its fix
+
+Seen through the Hugo syntax, on the code path that 5.11's `jsx` components use; not yet reproduced
+on an unmodified 5.11 site with MDX.
 
 A component was rewritten from its field values on every save. Whatever the writer does differently
 from the author (quotes, a positional value, `/>`, spacing) changed in files where nobody had edited

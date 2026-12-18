@@ -15,8 +15,8 @@ This is a draft for the maintainer to review and rename freely, not a finished f
   and switched on by `format: mdx`.
 - Hugo sites hand-write large shortcode adapters today, and mdsvex has nothing.
 - The MDX API is days old, so renaming it now costs almost nothing.
-- Writing a syntax also showed a bug in 5.11: an editor component was rewritten from its field
-  values on every save. See [docs/proposal.md](docs/proposal.md).
+- Writing a syntax also showed what looks like a bug in 5.11: an editor component was rewritten
+  from its field values on every save. See [docs/proposal.md](docs/proposal.md).
 
 ## What to look at first
 
