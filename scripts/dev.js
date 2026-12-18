@@ -1,8 +1,8 @@
 /**
  * Start the CMS server and the sites, and print the addresses. Stop everything with Ctrl+C.
  *
- * Usage: node scripts/dev.js [cms] [astro] [hugo]. Without arguments, all three. The ports are
- * CMS_PORT (5340), ASTRO_PORT (5342) and HUGO_PORT (5343). Set
+ * Usage: node scripts/dev.js [cms] [astro] [hugo] [sveltekit]. Without arguments, all four. The
+ * ports are CMS_PORT (5340), SVELTEKIT_PORT (5341), ASTRO_PORT (5342) and HUGO_PORT (5343). Set
  * DEMO_WATCH=1 to rebuild the CMS when its source changes (the server keeps serving the last
  * build, so reload the admin page afterwards).
  */

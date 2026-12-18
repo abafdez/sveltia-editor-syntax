@@ -1,0 +1,33 @@
+---
+title: Hello mdsvex
+---
+
+<script>
+  import Callout from '#lib/Callout.svelte';
+
+  let count = 3;
+  const items = ['one', 'two', 'three'];
+</script>
+
+This sentence is edited by the tests. There are {count} items, and {count > 2 ? 'many' : 'few'} is
+the word for it.
+
+<Callout kind="warning" title="Heads up">
+
+A callout with **Markdown** in it, and an expression: {items.length} items.
+
+</Callout>
+
+{#if count > 2}
+  Shown when the count is above two.
+{:else}
+  Shown otherwise.
+{/if}
+
+{#each items as item, i}
+  <span class="item">{i + 1}: {item}</span>
+{/each}
+
+{@html '<em>raw html</em>'}
+
+Plain braces typed by an author are escaped: \{ and \}.

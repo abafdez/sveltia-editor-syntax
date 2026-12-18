@@ -27,7 +27,8 @@ const TEST_REPO_DIR_NAME = 'sveltia-cms-test';
  */
 const CONTENT_DIRS = {
 	astro: ['sites/astro-mdx/src/content/posts', 'sites/astro-mdx/samples'],
-	hugo: ['sites/hugo/content/posts', 'sites/hugo/samples']
+	hugo: ['sites/hugo/content/posts', 'sites/hugo/samples'],
+	sveltekit: ['sites/sveltekit-mdsvex/src/posts', 'sites/sveltekit-mdsvex/samples']
 };
 
 /**
@@ -264,4 +265,4 @@ export const buildWith = (key, files) => {
  * @param {SiteKey} key Site.
  * @returns {string} Folder, relative to the site.
  */
-const outputDir = (key) => ({ astro: 'dist', hugo: 'public' })[key];
+const outputDir = (key) => ({ astro: 'dist', hugo: 'public', sveltekit: 'build' })[key];

@@ -1,8 +1,8 @@
 /**
- * Build the sites, each with its own framework: Astro and Hugo. The output stays
- * in each site's folder (`dist`, `public`), which git ignores.
+ * Build the sites, each with its own framework: Astro, Hugo and SvelteKit. The output stays in each
+ * site's folder (`dist`, `public`, `build`), which git ignores.
  *
- * Usage: node scripts/build.js [astro] [hugo]. Without arguments, all of them.
+ * Usage: node scripts/build.js [astro] [hugo] [sveltekit]. Without arguments, all of them.
  */
 
 import path from 'node:path';
