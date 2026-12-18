@@ -1,39 +1,87 @@
 # sveltia-editor-syntax
 
-A demo of editor syntaxes for Sveltia CMS: the rich text editor keeps the tags of a site's own
-syntax locked, round-trips them byte for byte, and edits the components written in it through
-forms, the way Sveltia CMS 5.11 already does for MDX. Here the syntax is a parameter,
-`CMS.registerEditorSyntax()`, and MDX is only the built-in one. The proposal lives in two forks, added
-as submodules: `packages/sveltia-ui` and `packages/sveltia-cms`, both on the branch
-`feat/editor-syntax`. They are never edited here.
+A proof of concept of a pluggable syntax for the rich text editor of Sveltia CMS. In Sveltia CMS
+5.11, the editor locks MDX, keeps it byte for byte and edits its components through forms. Here
+the syntax is a parameter: MDX becomes the one built-in syntax, and a site registers others with
+`CMS.registerEditorSyntax()`. It is shown with a real Hugo site, whose shortcodes are read by a
+syntax written entirely outside Sveltia CMS.
 
-The main case is `sites/hugo`: a real Hugo site whose shortcodes (`{{< >}}`, `{{% %}}`, positional
-and named parameters, nested ones, `ref` links, `param` images) are read by `syntaxes/hugo.js`, a
-syntax written entirely outside Sveltia CMS, and whose components (`note`, `figure`, `columns`,
-`column`, `details`) are registered by the site's own admin script. `sites/astro-mdx` is the MDX
-baseline (Astro components, `import` added on insert), and `syntaxes/mdsvex.js` is a second
-reference syntax, for mdsvex, that no site here uses yet.
+This is a draft for the maintainer to review and rename freely, not a finished feature.
 
-## Requirements
+## Why
 
-Node 26 (`.nvmrc`), pnpm 12 (`packageManager`), and, for the tests, Chromium, which `pnpm test`
-installs through Playwright. macOS or Linux. To edit real files in the browser you need a Chromium
-browser, whose folder picker "Work with Local Repository" uses.
+- Most of 5.11's MDX support is generic already (finding the syntax, masking it from the Markdown
+  import, the locked node, the warning about unclosed tags, nesting). It is only named after MDX
+  and switched on by `format: mdx`.
+- Hugo sites hand-write large shortcode adapters today, and mdsvex has nothing.
+- The MDX API is days old, so renaming it now costs almost nothing.
+- Writing a syntax also showed a bug in 5.11: an editor component was rewritten from its field
+  values on every save. See [docs/proposal.md](docs/proposal.md).
 
-## Commands
+## What to look at first
+
+1. The Hugo site in the browser: `pnpm dev:hugo`, then open the admin page (see Run it).
+2. `syntaxes/hugo.js`, the syntax, and `sites/hugo/static/admin/admin.js`, which registers it and
+   five components.
+3. The two submodule diffs against upstream. Both are branches of forks, pinned here:
+
+   ```sh
+   git -C packages/sveltia-cms log --oneline e7e2183d7..HEAD    # 19 commits, after 5.11.0
+   git -C packages/sveltia-cms diff e7e2183d7 HEAD --stat
+   git -C packages/sveltia-ui log --oneline 48e84b3..HEAD       # 17 commits, 0.104.0
+   git -C packages/sveltia-ui diff 48e84b3 HEAD --stat
+   ```
+
+4. The docs: [proposal](docs/proposal.md), [compatibility](docs/compatibility.md),
+   [writing a syntax](docs/writing-a-syntax.md), [open questions](docs/open-questions.md).
+
+## Run it
+
+Requirements: Node 26, pnpm, Chromium (the tests install it through Playwright; real editing needs
+a Chromium browser for the folder picker).
 
 ```sh
 git clone --recursive <this repository>
 cd sveltia-editor-syntax
 pnpm install       # also builds Sveltia UI, then Sveltia CMS against it (a few minutes)
-pnpm dev           # the CMS server and the sites; prints the addresses to open
+pnpm dev:hugo      # the CMS server and the Hugo site
 pnpm test          # Playwright, Chromium: edit, save, diff and build the Hugo site
-pnpm build         # the sites, each with its own framework
-pnpm check         # Prettier and ESLint on the demo's own files
+pnpm build         # builds the sites
+pnpm check         # Prettier and ESLint on this repository's own files
 ```
 
-`pnpm dev:hugo` and `pnpm dev:astro` start one site. `pnpm run setup` repeats the setup (`--rebuild`
-builds again; plain `pnpm setup` is a pnpm command, not this one). Ports: CMS 5340, Astro 5342, Hugo
-5343, overridable with `CMS_PORT`, `ASTRO_PORT` and `HUGO_PORT`; with another CMS port, open a site's
-admin page as `/admin/?cms=http://localhost:<port>`. In the CMS, choose "Work with Local
-Repository" and open this folder, the one that holds `.git`: the collections' paths are relative to it.
+- Open `http://localhost:5343/admin/`. Choose "Work with Local Repository" and pick the root of
+  this repository (the folder that holds `.git`): the collection paths are relative to it.
+- Ports, with their environment variables: CMS 5340 (`CMS_PORT`), Astro 5342 (`ASTRO_PORT`), Hugo
+  5343 (`HUGO_PORT`). If the CMS port changes, open the admin page as
+  `/admin/?cms=http://localhost:<port>`.
+- `pnpm run setup` repeats the setup (`--rebuild` builds again). Plain `pnpm setup` is a pnpm
+  command, not this one.
+- `hugo-extended` downloads the Hugo binary from GitHub when it is installed.
+
+## The submodules
+
+`packages/sveltia-ui` and `packages/sveltia-cms` are forks on the branch `feat/editor-syntax`, pinned
+to the commits that were tested. They are never edited here: the real changes live in them, and each
+has its own history. A root `pnpm-workspace.yaml` links the CMS to the UI submodule, so one copy of
+Svelte is installed and no submodule file changes.
+
+- Update to the tip of the branch: `git submodule update --remote`, then `pnpm run setup --rebuild`.
+- Diff against upstream: add the upstream repository as a remote inside the submodule, fetch it and
+  diff against `upstream/main`, for example
+  `git -C packages/sveltia-cms remote add upstream https://github.com/sveltia/sveltia-cms.git`.
+  The UI's upstream is `https://github.com/sveltia/sveltia-ui.git`.
+- Point one at your own checkout: `git config -f .gitmodules submodule.packages/sveltia-cms.url
+<path or URL>`, then `git submodule sync` and `git submodule update --init --remote`. Don't commit
+  that change unless you mean it.
+
+## What is here, and what is not yet
+
+- Tested end to end: the Hugo site (`pnpm test`, 5 tests: locked shortcodes, edits that change only
+  their own line, components as forms, nesting, Insert, the unclosed-tag warning, the Hugo build).
+- Present but untested: `sites/astro-mdx`, an Astro + MDX site, the baseline for the built-in
+  syntax (imports added on insert).
+- Cut for now: a SvelteKit + mdsvex site. `syntaxes/mdsvex.js` stays, with no site.
+- The CMS's own end-to-end spec for syntaxes (`editor-syntax.e2e.js`) is in the CMS submodule.
+
+See `docs/` for the design and the open questions.
