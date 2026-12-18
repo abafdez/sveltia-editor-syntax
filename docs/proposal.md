@@ -62,13 +62,11 @@ Deprecated aliases, returning what 5.11 did: `findMdxTokens`, `findMdxIssue`, `$
 
 ## A bug found in 5.11, and its fix
 
-Seen through the Hugo syntax, on the code path that 5.11's `jsx` components use; not yet reproduced
-on an unmodified 5.11 site with MDX.
-
-A component was rewritten from its field values on every save. Whatever the writer does differently
-from the author (quotes, a positional value, `/>`, spacing) changed in files where nobody had edited
-the component. With Hugo, `youtube 0RKpf3rK57I` was saved as `"0RKpf3rK57I"` and `/>` was dropped.
-It is the code path of 5.11's `jsx` components too.
+In 5.11.0 as published, an editor component whose form has been drawn is written again from its
+field values when the entry is saved, even if nobody touched it: `<Callout kind="warning"
+title="Order">` comes back as `<Callout title="Order" kind="warning">`, `<Badge label='draft' />`
+as `<Badge label="draft" />`. With Hugo, `youtube 0RKpf3rK57I` was saved as `"0RKpf3rK57I"` and
+`/>` was dropped. Details in [compatibility.md](compatibility.md).
 
 The fix, in the CMS commit "Write the tag of an editor component back as it was read unless its
 values change": the hidden field `__tag_source` keeps the tag as read, and it is written back as it
