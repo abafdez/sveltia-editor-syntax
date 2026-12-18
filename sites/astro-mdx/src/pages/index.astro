@@ -1,0 +1,13 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const posts = await getCollection('posts');
+---
+
+<Base title="Astro + MDX">
+	<h1>Astro + MDX</h1>
+	<ul>
+		{posts.map((post) => <li><a href={`/posts/${post.id}/`}>{post.data.title}</a></li>)}
+	</ul>
+</Base>

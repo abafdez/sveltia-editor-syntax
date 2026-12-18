@@ -1,0 +1,8 @@
+baseURL = 'http://localhost:5343/'
+locale = 'en'
+title = 'Hugo shortcodes'
+disableKinds = ['taxonomy', 'term', 'rss', 'sitemap', 'robotsTXT']
+
+# Shortcodes with `{{% %}}` write Markdown, which may hold HTML and other shortcodes
+[markup.goldmark.renderer]
+unsafe = true

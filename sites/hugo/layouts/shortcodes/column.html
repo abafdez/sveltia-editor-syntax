@@ -1,0 +1,2 @@
+{{- /* Written with `<`, so its content is Markdown only after `.Page.RenderString`. */ -}}
+<div class="column" data-column{{ with .Get "width" }} style="flex: {{ . }}"{{ end }}>{{ .Inner | .Page.RenderString (dict "display" "block") }}</div>

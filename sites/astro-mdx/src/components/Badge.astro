@@ -1,0 +1,16 @@
+---
+// A component that sits within a line of text
+const { label } = Astro.props;
+---
+
+<span class="badge" data-badge>{label}</span>
+
+<style>
+	.badge {
+		background: #111827;
+		color: white;
+		border-radius: 0.5rem;
+		padding: 0 0.5rem;
+		font-size: 0.8em;
+	}
+</style>

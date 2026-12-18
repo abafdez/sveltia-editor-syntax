@@ -1,0 +1,5 @@
+{{- /* A paired shortcode with an optional title. Written with `%`, so its content is Markdown. */ -}}
+<aside class="note" data-note>
+	{{ with .Get "title" }}<strong>{{ . }}</strong>{{ end }}
+	{{ .Inner }}
+</aside>

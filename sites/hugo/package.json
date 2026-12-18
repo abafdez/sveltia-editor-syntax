@@ -1,0 +1,13 @@
+{
+	"name": "hugo",
+	"private": true,
+	"type": "module",
+	"description": "A Hugo site with shortcodes, editable with Sveltia CMS: the editor syntax is registered by static/admin/admin.js",
+	"scripts": {
+		"dev": "hugo server --port 5343",
+		"build": "hugo --destination public"
+	},
+	"dependencies": {
+		"hugo-extended": "^0.172.2"
+	}
+}

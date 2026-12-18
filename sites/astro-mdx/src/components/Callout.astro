@@ -1,0 +1,22 @@
+---
+// A block component with a title and Markdown inside, which can hold another one
+const { title = '', kind = 'info' } = Astro.props;
+---
+
+<aside class={`callout ${kind}`} data-callout={kind}>
+	{title && <strong>{title}</strong>}
+	<slot />
+</aside>
+
+<style>
+	.callout {
+		border-left: 4px solid #2a6df4;
+		padding: 0.5rem 1rem;
+		margin: 1rem 0;
+		background: #eef3fe;
+	}
+	.warning {
+		border-color: #d97706;
+		background: #fef6e7;
+	}
+</style>

@@ -1,0 +1,15 @@
+{
+	"name": "astro-mdx",
+	"private": true,
+	"type": "module",
+	"description": "Astro with MDX and Astro components: the baseline, an editor syntax built into Sveltia CMS",
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"preview": "astro preview"
+	},
+	"dependencies": {
+		"@astrojs/mdx": "^8.2.0",
+		"astro": "^7.5.1"
+	}
+}

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" data-site="hugo">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{{ .Title }}</title>
+		<style>
+			body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+			nav { font-size: 0.9rem; margin-bottom: 2rem; }
+			.note { border-left: 4px solid #2a6df4; padding: 0.5rem 1rem; margin: 1rem 0; background: #eef3fe; }
+			.columns { display: flex; gap: 1rem; }
+			.column { flex: 1; }
+		</style>
+	</head>
+	<body>
+		<nav><a href="/">Hugo</a> · <a href="/admin/">CMS</a></nav>
+		{{ block "main" . }}{{ end }}
+	</body>
+</html>
