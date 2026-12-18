@@ -14,7 +14,7 @@ CMS.registerEditorComponent({
 	icon: 'campaign',
 	jsx: { name: 'Callout', import: "import Callout from '../../components/Callout.astro';" },
 	fields: [
-		{ name: 'title', label: 'Title', widget: 'string', required: false },
+		{ name: 'title', label: 'Callout Title', widget: 'string', required: false },
 		{
 			name: 'kind',
 			label: 'Kind',

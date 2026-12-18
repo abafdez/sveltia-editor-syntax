@@ -10,7 +10,10 @@ const { createHugoSyntax } = await import(`${window.DEMO_CMS_URL}/syntaxes/hugo.
 const CMS = /** @type {any} */ (window).CMS;
 
 // The editor can't see the templates of the shortcodes, so it is told which ones come in pairs
-CMS.registerEditorSyntax('hugo', createHugoSyntax({ paired: ['note', 'columns', 'column', 'details'] }));
+CMS.registerEditorSyntax(
+	'hugo',
+	createHugoSyntax({ paired: ['note', 'columns', 'column', 'details'] })
+);
 
 // A paired shortcode with a title and Markdown inside. Written with `%` by default, so Hugo renders
 // the content as Markdown; a `{{< note >}}` already in a file keeps its own form.
@@ -21,7 +24,7 @@ CMS.registerEditorComponent({
 	tag: { syntax: 'hugo', name: 'note', variant: '%' },
 	fields: [
 		{ name: 'title', label: 'Note Title', widget: 'string', required: false },
-		{ name: 'children', label: 'Text', widget: 'richtext' }
+		{ name: 'children', label: 'Text', widget: 'richtext', required: false }
 	],
 	// The preview of the component in the editor; without one, a paired shortcode shows as code
 	// around its content
@@ -71,7 +74,7 @@ CMS.registerEditorComponent({
 	label: 'Columns',
 	icon: 'view_column',
 	tag: { syntax: 'hugo', name: 'columns', variant: '<' },
-	fields: [{ name: 'children', label: 'Columns', widget: 'richtext' }]
+	fields: [{ name: 'children', label: 'Columns', widget: 'richtext', required: false }]
 });
 
 CMS.registerEditorComponent({
@@ -81,7 +84,7 @@ CMS.registerEditorComponent({
 	tag: { syntax: 'hugo', name: 'column', variant: '<' },
 	fields: [
 		{ name: 'width', label: 'Width', widget: 'string', required: false },
-		{ name: 'children', label: 'Content', widget: 'richtext' }
+		{ name: 'children', label: 'Content', widget: 'richtext', required: false }
 	]
 });
 
@@ -94,7 +97,7 @@ CMS.registerEditorComponent({
 	fields: [
 		{ name: 'summary', label: 'Summary', widget: 'string', required: false },
 		{ name: 'open', label: 'Open', widget: 'boolean', required: false },
-		{ name: 'children', label: 'Content', widget: 'richtext' }
+		{ name: 'children', label: 'Content', widget: 'richtext', required: false }
 	]
 });
 

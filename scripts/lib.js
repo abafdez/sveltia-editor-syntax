@@ -24,7 +24,7 @@ export const CMS_PORT = port('CMS_PORT', 5340);
 
 /**
  * The three sites: the folder of each, the folder of its admin page, and its development server.
- * @type {Record<'astro' | 'hugo' | 'sveltekit', { name: string, label: string, dir: string, adminDir: string, port: number, dev: string[], build: string[] }>}
+ * @type {Record<'astro' | 'hugo', { name: string, label: string, dir: string, adminDir: string, port: number, dev: string[], build: string[] }>}
  */
 export const sites = {
 	astro: {
@@ -53,15 +53,6 @@ export const sites = {
 			`http://localhost:${port('HUGO_PORT', 5343)}/`
 		],
 		build: ['hugo', '--destination', 'public']
-	},
-	sveltekit: {
-		name: 'sveltekit-mdsvex',
-		label: 'SvelteKit + mdsvex',
-		dir: 'sites/sveltekit-mdsvex',
-		adminDir: 'sites/sveltekit-mdsvex/static/admin',
-		port: port('SVELTEKIT_PORT', 5341),
-		dev: ['vite', 'dev', '--port', String(port('SVELTEKIT_PORT', 5341)), '--strictPort'],
-		build: ['vite', 'build']
 	}
 };
 

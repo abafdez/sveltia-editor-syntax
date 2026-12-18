@@ -14,7 +14,6 @@
 		"dev:cms": "node scripts/dev.js cms",
 		"dev:astro": "node scripts/dev.js cms astro",
 		"dev:hugo": "node scripts/dev.js cms hugo",
-		"dev:sveltekit": "node scripts/dev.js cms sveltekit",
 		"build": "node scripts/build.js",
 		"test": "node scripts/test.js",
 		"check": "node scripts/check.js",

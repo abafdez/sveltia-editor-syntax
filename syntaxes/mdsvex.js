@@ -1,8 +1,7 @@
 /**
  * mdsvex, Markdown compiled to a Svelte component, as an editor syntax for Sveltia CMS: a reference
  * implementation of what `CMS.registerEditorSyntax()` takes, written to the shape of the built-in
- * MDX syntax. Use it from the admin script of a site (see
- * sites/sveltekit-mdsvex/static/admin/admin.js):
+ * MDX syntax. Use it from the admin script of a site (no site of this demo uses it yet):
  *
  *     CMS.registerEditorSyntax('mdsvex', createMdsvexSyntax());
  *
