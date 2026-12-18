@@ -8,7 +8,7 @@
 
 import { expect, test } from '@playwright/test';
 
-import { buildWith, getBody, moveCaretToEnd, readContent, SiteCms } from './helpers.js';
+import { buildWith, getBody, moveCaretToEnd, readContent, SiteCms, typeText } from './helpers.js';
 
 const HELLO = 'sites/sveltekit-mdsvex/src/posts/hello.svx';
 const PLAIN = 'sites/sveltekit-mdsvex/src/posts/plain.svx';
@@ -24,21 +24,6 @@ let cms;
 let hello = original[HELLO];
 let plain = original[PLAIN];
 let counter = original[COUNTER];
-
-/**
- * Type into the Text field of the Callout that was just inserted: its text is a required field, and
- * a component can't be saved without it.
- * @param {import('@playwright/test').Locator} body Body field.
- * @param {string} text Text.
- * @param {number} [index] Position of the Callout in the post; the last one by default.
- */
-const typeText = async (body, text, index = -1) => {
-	const field = body.getByRole('textbox', { name: 'Text', exact: true }).nth(index);
-
-	await field.scrollIntoViewIfNeeded();
-	await field.click();
-	await cms.page.keyboard.type(text);
-};
 
 test.beforeAll(async ({ browser }) => {
 	cms = await SiteCms.start(browser, 'sveltekit');
@@ -105,7 +90,7 @@ test('adds the import with a new script block when a Callout is inserted', async
 	);
 	await cms.insert(body, 'Callout');
 	await body.getByRole('textbox', { name: 'Callout Title' }).fill('Fresh');
-	await typeText(body, 'A fresh callout.');
+	await typeText(cms.page, body, 'A fresh callout.');
 	await cms.save(editor);
 
 	const saved = /** @type {string} */ (await cms.read(PLAIN));
@@ -129,7 +114,7 @@ test('adds the import to the script block a post has, and only once', async () =
 	await moveCaretToEnd(body.getByRole('textbox', { name: 'Body' }).getByText('so far.'));
 	await cms.insert(body, 'Callout');
 	await body.getByRole('textbox', { name: 'Callout Title' }).fill('Counted');
-	await typeText(body, 'Counted.');
+	await typeText(cms.page, body, 'Counted.');
 	await cms.save(editor);
 
 	const saved = /** @type {string} */ (await cms.read(COUNTER));
@@ -145,7 +130,7 @@ test('adds the import to the script block a post has, and only once', async () =
 	await moveCaretToEnd(body.getByRole('textbox', { name: 'Body' }).getByText('so far.'));
 	await cms.insert(body, 'Callout');
 	// It comes right after the paragraph, in front of the first one
-	await typeText(body, 'Twice.', 0);
+	await typeText(cms.page, body, 'Twice.', 0);
 	await cms.save(editor);
 
 	const twice = /** @type {string} */ (await cms.read(COUNTER));

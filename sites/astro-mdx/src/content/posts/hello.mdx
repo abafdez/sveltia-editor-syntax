@@ -5,13 +5,15 @@ title: Hello MDX
 import Callout from '../../components/Callout.astro';
 import Badge from '../../components/Badge.astro';
 
-Hello from Astro with MDX. This post has a status <Badge label="draft" /> inside a line, and 1 + 1 is {1 + 1}.
+export const year = 2026;
+
+Hello from Astro with MDX. This post has a status <Badge label='draft' /> inside a line, and 1 + 1 is {1 + 1}, in {year}.
 
 <Callout title="Heads up">
 
 A callout holds **Markdown**, and other components.
 
-<Callout title="Inside" kind="warning">
+<Callout kind="warning" title="Inside">
 
 A callout inside a callout.
 

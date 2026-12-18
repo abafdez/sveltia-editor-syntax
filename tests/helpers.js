@@ -223,6 +223,23 @@ export const moveCaretToEnd = async (target) => {
 };
 
 /**
+ * Type into the Text field of the component that was just inserted: its text can be a required
+ * field, and the component can't be saved without it.
+ * @param {Page} page Page.
+ * @param {Locator} body Body field.
+ * @param {string} text Text.
+ * @param {number} [index] Position of the field among the Text fields of the body; the last one by
+ * default.
+ */
+export const typeText = async (page, body, text, index = -1) => {
+	const field = body.getByRole('textbox', { name: 'Text', exact: true }).nth(index);
+
+	await field.scrollIntoViewIfNeeded();
+	await field.click();
+	await page.keyboard.type(text);
+};
+
+/**
  * Build a site with the files the CMS saved in place of its own, and give them back afterwards. The
  * output goes where `pnpm build` writes it, which git ignores.
  * @param {SiteKey} key Site.
