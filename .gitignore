@@ -1,0 +1,16 @@
+node_modules/
+.svelte-kit/
+.astro/
+.DS_Store
+*.log
+# Build output
+/sites/*/dist/
+/sites/*/build/
+/sites/hugo/public/
+/sites/hugo/resources/
+/sites/hugo/.hugo_build.lock
+# Playwright
+/playwright-report/
+/test-results/
+# Where the tests build the sites
+/.test-build/

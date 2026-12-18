@@ -1,0 +1,8 @@
+[submodule "packages/sveltia-ui"]
+	path = packages/sveltia-ui
+	url = https://github.com/abafdez/sveltia-ui.git
+	branch = feat/editor-syntax
+[submodule "packages/sveltia-cms"]
+	path = packages/sveltia-cms
+	url = https://github.com/abafdez/sveltia-cms.git
+	branch = feat/editor-syntax

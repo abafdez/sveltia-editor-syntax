@@ -1,0 +1,20 @@
+packages:
+  - packages/sveltia-ui
+  - packages/sveltia-cms
+  - sites/*
+
+# The submodules stay as they are. Sveltia CMS asks for the published Sveltia UI; this makes it use
+# the one in packages/sveltia-ui instead, so a single copy of Svelte and of the UI is installed.
+overrides:
+  '@sveltia/ui': workspace:*
+
+# What the submodules' own workspace files set, which pnpm ignores below the root
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: true
+  sharp: true
+  svelte-preprocess: true
+  unrs-resolver: false
+  hugo-extended: true
+
+engineStrict: true

@@ -1,0 +1,9 @@
+packages/
+node_modules/
+# Content that Sveltia CMS writes in its own style, and Hugo's templates
+sites/*/src/content/
+sites/*/content/
+sites/*/src/posts/
+sites/*/samples/
+sites/hugo/layouts/
+pnpm-lock.yaml
