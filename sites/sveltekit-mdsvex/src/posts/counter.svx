@@ -1,0 +1,9 @@
+---
+title: A post with a script
+---
+
+<script>
+  let n = 2;
+</script>
+
+This post has a `<script>` block and no component yet, where the tests insert a callout: {n} so far.

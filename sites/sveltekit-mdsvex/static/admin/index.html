@@ -11,7 +11,8 @@
 		     site, which is served from the same place, is registered. -->
 		<script>
 			window.CMS_MANUAL_INIT = true;
-			window.DEMO_CMS_URL = new URLSearchParams(location.search).get('cms') || 'http://localhost:5340';
+			window.DEMO_CMS_URL =
+				new URLSearchParams(location.search).get('cms') || 'http://localhost:5340';
 			document.write('<script src="' + window.DEMO_CMS_URL + '/sveltia-cms.js"><\/script>');
 		</script>
 		<script type="module" src="admin.js"></script>

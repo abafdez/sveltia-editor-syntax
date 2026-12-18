@@ -14,7 +14,7 @@ export default [
 	},
 	js.configs.recommended,
 	{
-		files: ['scripts/**/*.js', 'tests/**/*.js', '*.js', 'sites/*/*.mjs'],
+		files: ['scripts/**/*.js', 'tests/**/*.js', '*.js', 'sites/*/*.mjs', 'sites/*/vite.config.js'],
 		languageOptions: { globals: globals.node }
 	},
 	{

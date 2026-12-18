@@ -8,7 +8,11 @@ const components = import.meta.glob('/src/posts/*.svx');
  * @param {string} path
  * @returns {string}
  */
-const slugOf = (path) => path.split('/').pop()?.replace(/\.svx$/, '') ?? path;
+const slugOf = (path) =>
+	path
+		.split('/')
+		.pop()
+		?.replace(/\.svx$/, '') ?? path;
 
 export const posts = Object.entries(metadata).map(([path, meta]) => ({
 	slug: slugOf(path),
