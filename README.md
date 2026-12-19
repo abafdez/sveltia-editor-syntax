@@ -12,7 +12,7 @@ This is a draft for the maintainer to review and rename freely, not a finished f
 ## What changed
 
 The changes live in two forks, pinned here as submodules: Sveltia UI, 17 commits on 0.104.0, and
-Sveltia CMS, 20 commits after 5.11.0. Every move of a file is a commit of its own.
+Sveltia CMS, 21 commits after 5.11.0. Every move of a file is a commit of its own.
 **[docs/changes.md](docs/changes.md) walks through them commit by commit**, grouped by concern,
 with what to read closely and what to skim, and before-and-after examples.
 
@@ -39,7 +39,7 @@ with what to read closely and what to skim, and before-and-after examples.
 4. The two submodule diffs against upstream:
 
    ```sh
-   git -C packages/sveltia-cms log --oneline e7e2183d7..HEAD    # 20 commits, after 5.11.0
+   git -C packages/sveltia-cms log --oneline e7e2183d7..HEAD    # 21 commits, after 5.11.0
    git -C packages/sveltia-cms diff -M e7e2183d7 HEAD --stat
    git -C packages/sveltia-ui log --oneline 48e84b3..HEAD       # 17 commits, 0.104.0
    git -C packages/sveltia-ui diff -M 48e84b3 HEAD --stat

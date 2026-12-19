@@ -41,7 +41,7 @@ Deprecated aliases, returning what 5.11 did: `findMdxTokens`, `findMdxIssue`, `$
 
 - `CMS.registerEditorSyntax(name, syntax)`: validated like `registerCustomFormat()`. The name `mdx`
   is reserved for the built-in syntax. An optional `extensions` list makes files with those
-  extensions use the syntax when the collection sets no `syntax` or `format`.
+  extensions use the syntax in a body field that sets no `syntax` or `format`.
 - `onInsertComponent({ component, statements })`: returns the new source of the first statement
   block (or a new one) when a component is inserted. MDX adds its `import` this way; mdsvex a
   `<script>`.
@@ -49,7 +49,8 @@ Deprecated aliases, returning what 5.11 did: `findMdxTokens`, `findMdxIssue`, `$
   the syntax in this order: `format: html` gives none; `format: mdx` gives MDX (so a `syntax` next to
   it is ignored); a `syntax` name gives that syntax; any other `format` gives none; otherwise the
   body field of a file gets MDX for `.mdx`, or the syntax whose `extensions` has the file's
-  extension. `syntax` with `format: html` or `mdx` is ignored with a config warning; an unknown name
+  extension. `syntax` with `format: html`, or with `format: mdx` and another syntax, is ignored with a config
+  warning; an unknown name
   is logged and the field is plain Markdown.
 - Editor components as tags of any syntax: `tag: { syntax, name, inline, variant }`, replacing the
   hand-written `pattern`, `fromBlock` and `toBlock`. Each field is an attribute; `position: N` makes

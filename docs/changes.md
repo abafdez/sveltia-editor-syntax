@@ -14,12 +14,13 @@ The API itself is described in [proposal.md](proposal.md), what it means for sit
 | Repository  | Range                                                     | Commits | Files | Lines          |
 | ----------- | --------------------------------------------------------- | ------- | ----- | -------------- |
 | Sveltia UI  | `48e84b3` (0.104.0) to `0d59518`                          | 17      | 55    | +2,931, -874   |
-| Sveltia CMS | `e7e2183d7` (upstream `main` after 5.11.0) to `b754968b6` | 20      | 86    | +4,601, -2,006 |
+| Sveltia CMS | `e7e2183d7` (upstream `main` after 5.11.0) to `06d6210fc` | 21      | 86    | +4,602, -2,006 |
 
 Both are on the branch `feat/editor-syntax` of a fork, pinned here as the submodules
 `packages/sveltia-ui` and `packages/sveltia-cms`. Every commit does one thing, and every move of a
-file is a commit of its own, without changes in behaviour, so `git diff -M` shows it as a rename.
-Tests are in the same commit as the code they test.
+file is a commit of its own, without changes in behaviour, so `git show -M` of that commit shows it as a rename. Unit tests are in the same commit as the code
+they test, apart from `83fc87727`, which adds the tests for branches no test reached, and the
+end-to-end spec, `f5646d5bb`.
 
 To see it yourself, from the root of this repository:
 
@@ -52,8 +53,9 @@ or `e2e/`.
    `jsx*.js` modules, now for the tags of any syntax.
 6. Sveltia CMS commit `b9c35b788`: the fix of the save bug.
 
-The moves (Sveltia UI `5bff3c2`, `bbe0368`, `c84c411`, `78917ae`; Sveltia CMS `c77f91e61`,
-`a38e999ce`) can be skimmed with `--stat`.
+The moves (Sveltia UI `5bff3c2`, `bbe0368`, `c84c411`; Sveltia CMS `c77f91e61`, `a38e999ce`) can be
+skimmed with `--stat`. Sveltia UI `78917ae` and `3373b58` rename identifiers and arguments, and are
+worth reading line by line.
 
 ### How the pieces connect
 
@@ -61,7 +63,9 @@ The moves (Sveltia UI `5bff3c2`, `bbe0368`, `c84c411`, `78917ae`; Sveltia CMS `c
    of an `.mdx` file, a registered syntax for `syntax: <name>` or for the body of a file with one
    of its `extensions`, and none otherwise.
 2. The rich text editor of the CMS passes it to the Sveltia UI text editor as the `syntax` option,
-   with `format: markdown` (MDX is still passed as `format: mdx`, which means `mdxSyntax`).
+   with `format: markdown`, MDX included: for MDX the CMS passes `mdxEditorSyntax`, Sveltia UI's
+   `mdxSyntax` with what only the CMS does for MDX. In Sveltia UI, `format: mdx` still means
+   `mdxSyntax`, for other users of the editor.
 3. Sveltia UI finds the tokens with the syntax's `readToken()` (`findSyntaxTokens()`), masks them
    from the Markdown import, turns each into a locked `SyntaxNode` that is exported as written,
    escapes prose that would be read as syntax, and checks tag pairs (`findSyntaxIssue()`).
@@ -183,7 +187,7 @@ and writer, behind the new interface.
 | `07341f7` | Give the deprecated `findMdxTokens()` the `esm` type of statements back, as it was before the syntax was a parameter                    |
 | `daf2e4f` | Add `readsLinkDestinations` to the syntax, so tokens in the destination of a link or an image are read and kept as written              |
 | `c7c36d1` | Keep a link whose destination has syntax from being unwrapped as an unsafe URL because of what is in the syntax                         |
-| `0d59518` | Type the arrays and objects in the value of a syntax attribute as `unknown`, since the type alias of a `@typedef` can't refer to itself |
+| `0d59518` | Type the arrays and objects in the value of a syntax attribute as `unknown`, since the type alias of a `@typedef` can’t refer to itself |
 
 - `c5a7f35`: the generic tokenizer was 10 to 30% slower than 5.11's because the scan string was
   built for every character; built once per call, the difference is within noise.
@@ -192,7 +196,8 @@ and writer, behind the new interface.
 - `daf2e4f`: a Hugo shortcode in a link, `[the guide]({{< ref "guide.md" >}})`, was skipped as a
   link destination and then saved escaped. With `readsLinkDestinations: true`, tokens are read in
   the destination of a link or an image, and the link is kept as written. MDX doesn't opt in, so
-  it is unchanged. Tests: `conversion/link-destinations.test.js`, 23 cases.
+  it is unchanged. Tests: `conversion/link-destinations.test.js`, 20 cases (23 with those of
+  `c7c36d1`).
 - `c7c36d1`: the editor unwraps a link whose URL looks like a script scheme; it now checks the URL
   with the tokens replaced by a letter, so `{{< ref "a&b" >}}` is kept and `javascript:{{ b }}` is
   still unwrapped.
@@ -230,11 +235,12 @@ so on. Needs a Sveltia UI release with the new names (see the order in
   `isMarkdownExtension()`, `findSyntaxByExtension()`) reads the registry when called, and is used
   by `detectFileFormat()` (`file/config.js`), the config parser's format check
   (`config/parser/collections/format.js`) and the `index_file` normalization
-  (`collection/nested/index.js`). A syntax registered after the configuration is parsed clears the
-  cache of parsed collections, so the next read detects the format again.
+  (`collection/nested/index.js`). A syntax with `extensions` registered after the configuration is
+  parsed clears the cache of parsed collections, so the next read detects the format again.
 
-**Look at**: the validation in `register-editor-syntax.js`, and the timing comment in
-`file/extensions.js` (an entry loaded before the registration isn't read again).
+**Look at**: the validation in `register-editor-syntax.js`, and the comments on timing there and in
+`file/extensions.js`: the registry is read each time it is needed, and a syntax with `extensions`
+clears the cache of parsed collections.
 
 ### 3. The `syntax` option, the warning and the preview
 
@@ -243,14 +249,16 @@ so on. Needs a Sveltia UI release with the new names (see the order in
 | `c77f91e61` | Rename the modules of the rich text field that tell MDX apart to `syntax`, and its warning                  |
 | `401fd245c` | Add the `syntax` option to the RichText field, to use a syntax registered with `CMS.registerEditorSyntax()` |
 
-- `c77f91e61` is a move: `mdx.js` to `syntax.js`, `mdx-warning.svelte` to `syntax-warning.svelte`
-  (in `src/lib/components/contents/details/fields/rich-text/`), with their tests.
+- `c77f91e61` is a move: `mdx.js` to `syntax.js`, and
+  `src/lib/components/contents/details/fields/rich-text/mdx-warning.svelte` to
+  `syntax-warning.svelte` next to it, with their tests.
 - `401fd245c`: `isMdxField()` becomes `getFieldSyntax()`, which returns a syntax object instead of
   a boolean, in this order: `format: html` gives none; `format: mdx` gives MDX (a `syntax` next to
   it is ignored); `syntax: <name>` gives that syntax (an unknown name is logged once and the field
   is plain Markdown); any other `format` gives none; the body of an `.mdx` file gives MDX. The
   option can also be set in `field_defaults.richtext`. The config parser warns about `syntax` with
-  `format: html` or `mdx` (`config.syntax_ignored`, in the English locales and Japanese). The
+  `format: html`, or with `format: mdx` and another syntax (`config.syntax_ignored`, in the English
+  locales and Japanese). The
   warning component takes the syntax and names the tag in its form. `previews/custom-syntax.js` is
   the preview of any syntax (expressions and tags as inline code, statements and comments hidden);
   the MDX preview keeps only what is MDX's. `mdx_issue.unreadable` no longer says MDX in English.
@@ -270,21 +278,23 @@ so on. Needs a Sveltia UI release with the new names (see the order in
 | `9a935b1a4` | Document the `variant` that `formatTag` of an editor syntax is given, with the token's own                  |
 | `797dc0b7f` | Read the literals of the MDX preview with `parseLiteral()` of Sveltia UI, in place of a copy                |
 
-| 5.11 (`components/`)               | Now                                                        |
-| ---------------------------------- | ---------------------------------------------------------- |
-| `jsx.js` (matching, depth pairing) | `components/tag-components.js`                             |
-| `jsx-element.js`                   | `components/tag-element.js`                                |
-| `jsx-definition.js`                | `components/tag-definition.js`                             |
-| `jsx-attributes.js`                | `components/tag-attributes.js` (fields to attributes only) |
-| `jsx-literals.js`, `jsx-text.js`   | Sveltia UI `syntaxes/mdx/` (`literals.js`, `text.js`)      |
-| `jsx-import.js`                    | `syntaxes/mdx/import.js`                                   |
-| `image-mdx.js`                     | `syntaxes/mdx/image.js`                                    |
-| `previews/mdx.js`                  | `syntaxes/mdx/preview.js`                                  |
+| 5.11                                          | Now                                                        |
+| --------------------------------------------- | ---------------------------------------------------------- |
+| `components/jsx.js` (matching, depth pairing) | `components/tag-components.js`                             |
+| `components/jsx-element.js`                   | `components/tag-element.js`                                |
+| `components/jsx-definition.js`                | `components/tag-definition.js`                             |
+| `components/jsx-attributes.js`                | `components/tag-attributes.js` (fields to attributes only) |
+| `components/jsx-text.js`                      | Sveltia UI `syntaxes/mdx/text.js`                          |
+| `components/jsx-literals.js`                  | Sveltia UI `syntaxes/mdx/literals.js` (`parseLiteral()`)   |
+| `components/jsx-import.js`                    | `syntaxes/mdx/import.js`                                   |
+| `components/image-mdx.js`                     | `syntaxes/mdx/image.js`                                    |
+| `previews/mdx.js`                             | `syntaxes/mdx/preview.js`                                  |
 
 - `a38e999ce` is the move, with identifiers renamed (`jsx` to `tag`).
 - `a72d41a33`: the element reads and writes through `syntax.tags`, so what was JSX-specific in
   `jsx-attributes.js` and `jsx-text.js` is gone from the CMS (it is in Sveltia UI since `eb3b5e7`).
-  What stays is the mapping of fields to attributes.
+  What stays is the mapping of fields to attributes. `jsx-literals.js` moves to
+  `syntaxes/mdx/literals.js`, for the MDX preview, until `797dc0b7f` removes it.
 - `c72fa8415`: `syntaxes/mdx/index.js` exports `mdxEditorSyntax`: Sveltia UI's `mdxSyntax` plus
   what only the CMS does for MDX (the preview, the built-in image component written as MDX, the
   `import` on insert), typed `CmsEditorSyntax` in `src/lib/types/private.js`. Generic code calls
@@ -303,9 +313,15 @@ so on. Needs a Sveltia UI release with the new names (see the order in
 - `9a935b1a4` (types and a test) and `797dc0b7f` (a copy of the literal reader removed, 209 lines)
   are small.
 
-**Look at**: `tag-components.js` and `tag-element.js` against 5.11's `jsx.js` and `jsx-element.js`
-(`git diff -M e7e2183d7 HEAD -- <both paths>`): the matching is unchanged, reading and writing
-moved behind `syntax.tags`.
+**Look at**: `tag-components.js` and `tag-element.js` against 5.11's `jsx.js` and `jsx-element.js`:
+the matching and the depth pairing are 5.11's, with the syntax passed in, and reading and writing
+moved behind `syntax.tags`. Over the whole range the files changed too much for the default rename
+detection, so lower its threshold:
+
+```sh
+git -C packages/sveltia-cms diff -M30% e7e2183d7 HEAD -- \
+  src/lib/services/contents/fields/rich-text/components/{jsx,tag-components,jsx-element,tag-element}.js
+```
 
 ### 5. The save bug
 
@@ -331,10 +347,12 @@ output can only change by keeping more of what the author wrote.
 | `f271bed26` | Make the `onInsertComponent` hook of an editor syntax public, so a syntax can add to the statements of a field when a component is inserted |
 
 5.11 added the `import` of a `jsx` component on insert (`jsx-import.js`). That is now generic:
-`statements.js` (`updateStatements()`) collects the statement blocks at the top of the field, calls
-the syntax's `onInsertComponent({ component, statements })`, and puts the returned source in place
-of the first block (or as a new one), in the same editor update as the insert, so one undo removes
-both. MDX's hook is a few lines in `syntaxes/mdx/index.js` around `addImportStatement()`;
+`statements.js` (`updateStatements()`) collects the blocks of statements at the top level of the
+field, calls the syntax's `onInsertComponent({ component, statements })`, and puts the returned
+source in place of the first block (or in a new block at the top). `undefined`, or the first
+block's own source, changes nothing. A component inserted at the top level is added in the same
+editor update, so one undo removes both; one inserted inside another component gets its statement
+in the editor of the root field, as a statement can only be at the top level. MDX's hook is a few lines in `syntaxes/mdx/index.js` around `addImportStatement()`;
 `syntaxes/mdx/import.js` (5.11's `jsx-import.js`, 127 lines) is down to the MDX part, 55 lines. This repository's SvelteKit site
 uses the same hook to add a `<script>` with the import.
 
@@ -347,9 +365,10 @@ uses the same hook to add a `<script>` with the import.
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `9bd911044` | Select the locked MDX syntax in the end-to-end tests by its generic class                                                                                |
 | `83fc87727` | Cover the branches of the tag element and the statements that no test reached                                                                            |
-| `2a436702b` | Type the arrays and objects in the value of a syntax attribute as `unknown`, like Sveltia UI, since the type alias of a `@typedef` can't refer to itself |
+| `2a436702b` | Type the arrays and objects in the value of a syntax attribute as `unknown`, like Sveltia UI, since the type alias of a `@typedef` can’t refer to itself |
 | `f5646d5bb` | Add an end-to-end test for the editor syntaxes registered with `CMS.registerEditorSyntax()` and the components written as their tags                     |
-| `b754968b6` | Check that the public editor syntax types match the ones in Sveltia UI, which `public.d.ts` can't refer to                                               |
+| `b754968b6` | Check that the public editor syntax types match the ones in Sveltia UI, which `public.d.ts` can’t refer to                                               |
+| `06d6210fc` | Say that the editor syntax type check runs with `pnpm check:types`, not `svelte-check`, which doesn’t check plain `.js` files                            |
 
 - `9bd911044` changes upstream's own specs, `e2e/specs/fields/mdx.e2e.js` and
   `jsx-components.e2e.js`: `locator('.mdx')` becomes `locator('.syntax-node')`. It is the visible
@@ -363,7 +382,7 @@ uses the same hook to add a `<script>` with the import.
   `extensions`. See [compatibility.md](compatibility.md) for the list.
 - `b754968b6`: `pnpm check:types` (`tsc -p jsconfig.types.json` on
   `src/lib/types/editor-syntax-check.js`), described in [open-questions.md](open-questions.md),
-  item 9.
+  item 9. `06d6210fc` corrects its header comment, which named `svelte-check`.
 
 ## Before and after
 
@@ -384,7 +403,7 @@ CMS.registerEditorComponent({
 ```
 
 The same component for another syntax only changes the option that says how it is written. This
-is the Hugo site's note (`sites/hugo/static/admin/admin.js`):
+is the Hugo site's note (`sites/hugo/static/admin/admin.js`, without its `icon` and `toPreview`):
 
 ```js
 CMS.registerEditorComponent({
@@ -493,6 +512,9 @@ site would.
 | `4458954` | Test the SvelteKit and mdsvex site end to end                                                                     |
 | `a35f722` | Test the Astro and MDX site end to end                                                                            |
 | `3a4ad39` | Update Sveltia CMS to the commit that checks the editor syntax types against Sveltia UI                           |
+| `937d744` | Add a commit-by-commit walkthrough of the changes, and update the docs for the three tested sites                 |
+| `175af65` | Print and document /admin/index.html for the SvelteKit and Astro sites, whose dev servers don't serve /admin/     |
+| `b8f3978` | Update Sveltia CMS to the commit that fixes the comment on the editor syntax type check                           |
 
 What is where:
 
@@ -508,4 +530,5 @@ What is where:
   [compatibility.md](compatibility.md).
 
 `38c8ad8` softened the save-bug claim until it was checked on stock 5.11.0; it now is, and the
-docs say so.
+docs say so. The commit after `b8f3978` corrects these docs against the code and adds the mdsvex
+example to [writing-a-syntax.md](writing-a-syntax.md).

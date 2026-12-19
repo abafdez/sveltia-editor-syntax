@@ -29,10 +29,69 @@ The Hugo site's admin script, `sites/hugo/static/admin/admin.js`, does this:
 
 A component can hold itself: `details` inside `details` opens as two forms.
 
+## Adding to the statements: `onInsertComponent`
+
+A component can need something at the top of the file, like the `import` of an MDX component. The
+CMS does that for `jsx` components with their `import` option. For any other syntax, the syntax
+has an `onInsertComponent({ component, statements })` function, which the CMS calls when a
+component is inserted. `statements` is the source of each block of statements at the top level of
+the field. It returns the new source of the first block, or `undefined` to change nothing. With no
+block, what it returns becomes a new block at the top. A component inserted at the top level and
+its statement are undone in one step.
+
+The SvelteKit site's admin script, `sites/sveltekit-mdsvex/static/admin/admin.js`, adds the
+`import` of its Callout to the post's `<script>`. Shortened:
+
+```js
+const CALLOUT_IMPORT = "import Callout from '#lib/Callout.svelte';";
+
+const addCalloutImport = ({ component, statements }) => {
+	if (
+		component.tag?.name !== 'Callout' ||
+		statements.some((source) => /\bCallout\b/.test(source))
+	) {
+		return undefined; // another component, or a block already names it
+	}
+
+	if (!statements.length) {
+		return `<script>\n\t${CALLOUT_IMPORT}\n</script>`; // a new block at the top
+	}
+
+	const [first] = statements;
+	const opening = /^<script(?:\s[^>]*)?>/.exec(first)?.[0];
+
+	if (!opening || /\bmodule\b/.test(opening)) {
+		return undefined; // a <style> or a module script comes first
+	}
+
+	const indent = /^\n([ \t]+)/.exec(first.slice(opening.length))?.[1] ?? '\t';
+
+	return `${opening}\n${indent}${CALLOUT_IMPORT}${first.slice(opening.length)}`;
+};
+
+CMS.registerEditorSyntax('mdsvex', {
+	...createMdsvexSyntax(),
+	onInsertComponent: addCalloutImport
+});
+```
+
+What it does:
+
+- A post without a `<script>` or `<style>` gets a new block at the top:
+  `<script>`, the import on a line of its own indented with a tab, `</script>`.
+- A post whose first block is a `<script>` (with or without attributes like `lang="ts"`) gets the
+  import as the first line inside it, with the indent of the line after the opening tag.
+- A post whose blocks already name `Callout` anywhere is left as it is, so the import is added once.
+- A post whose first block is a `<style>` or a `<script module>` (or `context="module"`) is left
+  without the import. The function can only replace the first block, so it can't reach a `<script>`
+  further down. This is [open question 4](open-questions.md).
+
+`tests/sveltekit.spec.js` checks the first two cases and that the import is added once.
+
 ## What the token types do
 
 - `statement`: block level, in its own paragraph, hidden in the preview. `onInsertComponent`
-  edits the first one (MDX `import` and `export`, mdsvex `<script>`).
+  can replace the first one, or add one (MDX `import` and `export`, mdsvex `<script>`).
 - `expression`: inline, shown as code in the preview (Hugo's escaped shortcode is one).
 - `comment`: hidden in the preview.
 - `tag`: has a `name` and a `kind` (`open`, `close`, `self-closing`) and optionally a `variant`.

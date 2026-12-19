@@ -28,7 +28,8 @@ tested. The commits behind each point are in [changes.md](changes.md).
   `syntaxes/mdx/`, `transformers/mdx*.js` to `syntax-*.js`).
 - `mdx_issue.unreadable` reads "The syntax on line {$line} can't be read." in English. Japanese
   still says MDX; other locales fall back.
-- A new config warning, `config.syntax_ignored`, for `syntax` with `format: html` or `mdx`.
+- A new config warning, `config.syntax_ignored`, for `syntax` with `format: html`, or with
+  `format: mdx` and a syntax other than `mdx`.
 - Every tag component, `jsx` included, has the hidden field `__tag_source` (and `__tag_variant` with
   a variant), and an untouched component is no longer rewritten on save (next section).
 
@@ -92,7 +93,7 @@ UI's `lexical-root.svelte`. The specs of this repository insert before they type
 
 ## Test results
 
-What was run, on the commits pinned here (Sveltia UI `0d59518`, Sveltia CMS `b754968b6`):
+What was run, on the commits pinned here (Sveltia UI `0d59518`, Sveltia CMS `06d6210fc`):
 
 - Sveltia UI, text-editor unit tests: 1,433 pass (1,407 before the changes, plus the new ones),
   with the existing MDX tests unchanged apart from imports.
@@ -108,7 +109,7 @@ What was run, on the commits pinned here (Sveltia UI `0d59518`, Sveltia CMS `b75
   [open-questions.md](open-questions.md), item 9).
 
 The unit and component counts are from the last run that changed code (`b754968b6` only adds a
-type check, nothing that runs).
+type check, nothing that runs, and `06d6210fc` only corrects its comment).
 
 ### The CMS end-to-end spec
 
@@ -142,7 +143,9 @@ Results: 17 of 17, three runs in a row when the SvelteKit and Astro specs were a
 submodule was updated to `b754968b6`, the first run had one failure, in the SvelteKit step that
 inserts a Callout into a post with a script (the editor stayed open after Save), and the next two
 runs passed 17 of 17. It looks like timing around a required `children` field after Insert (see
-the fragile list in `CLAUDE.md`); it did not happen in the earlier runs.
+the fragile list in `CLAUDE.md`); it did not happen in the earlier runs. One more run on the same
+commits passed 17 of 17 in 13.8 s, so the failure was most likely load during the rebuild. After the
+update to `06d6210fc`: 17 of 17 in 14.6 s, on the first run.
 
 ## Cost
 

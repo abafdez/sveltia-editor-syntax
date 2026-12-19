@@ -1,6 +1,6 @@
 # Open questions for the maintainer
 
-Checked against the pinned commits (Sveltia UI `0d59518`, Sveltia CMS `b754968b6`). The commits
+Checked against the pinned commits (Sveltia UI `0d59518`, Sveltia CMS `06d6210fc`). The commits
 named here are described in [changes.md](changes.md).
 
 ## The API
@@ -11,8 +11,10 @@ named here are described in [changes.md](changes.md).
    exist; `tag`, `position` and `syntax` also need entries on the existing pages.
 3. The Japanese `config.syntax_ignored` string was written by the author and needs checking.
    Japanese `mdx_issue.unreadable` still says MDX.
-4. `onInsertComponent` only changes the first statement block, so mdsvex cannot add a `<script>` to
-   a post whose first block is a `<style>` or `<script module>`. A `string[]` result would allow it.
+4. `onInsertComponent` can only replace the first block of statements, or add a block at the top
+   when there is none. So the demo's mdsvex hook leaves a post whose first block is a `<style>` or a
+   `<script module>` without the import: it returns `undefined` there. A `string[]` result, one
+   source per block, would let it add to the instance `<script>` wherever it is.
 5. `__tag_source` is on every tag component, MDX included.
 6. A paired tag without `toPreview` previews as code around its content.
 7. The CMS preview shows a link whose destination holds syntax as text.
@@ -35,8 +37,6 @@ named here are described in [changes.md](changes.md).
      the CMS change with "Update dependencies" first.
    - A stale or older Sveltia UI build fails it, which is the point, but locally it means rebuilding
      the UI's declarations first. This repository's `pnpm check` doesn't run it.
-   - The header comment of `editor-syntax-check.js` says the `svelte-check` run fails at the
-     drifted alias; it is `pnpm check:types` that does. To fix in the fork.
 10. Built-in syntaxes: MDX stays built in. Should others (Hugo, mdsvex) ship as packages or as lazy
     chunks of the CMS? The maintainer's call.
 11. Keep the deprecated `findMdxTokens` alias at all, with the API this young?
@@ -68,3 +68,5 @@ mdsvex's `{:else}` is a standalone tag named `:else`; Hugo's escaped shortcode i
 - The save bug is confirmed on unmodified 5.11.0, no longer only on this branch's ancestors.
 - `svelte-check` reported the recursive `TextEditorSyntaxValue` typedef as circular; fixed in both
   packages (`0d59518`, `2a436702b`).
+- The header comment of `editor-syntax-check.js` named `svelte-check` as the check that fails at a
+  drifted alias; since `06d6210fc` it names `pnpm check:types`.
