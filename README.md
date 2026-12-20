@@ -1,5 +1,22 @@
 # sveltia-editor-syntax
 
+> [!NOTE]
+> **Merged, and archived.** This proposal went into
+> [Sveltia CMS 5.14.0](https://github.com/sveltia/sveltia-cms/releases/tag/v5.14.0)
+> ([`20a9be4`](https://github.com/sveltia/sveltia-cms/commit/20a9be469c10b4db5ad7229cb98252cc29854d42),
+> which closes [#1251](https://github.com/sveltia/sveltia-cms/issues/1251)) and Sveltia UI 0.107.0
+> ([`21770e6`](https://github.com/sveltia/sveltia-ui/commit/21770e6e0ea6dd3b809df90248268196fb1b8d67)),
+> reworked by the maintainer. This repository stays as the proposal was reviewed: it runs only on
+> the forks pinned as submodules, not on the release. For a site, use the release and its
+> documentation. The main differences in 5.14.0:
+>
+> - A registered syntax is chosen with `format: <name>`, like the built-in ones; there is no
+>   separate `syntax` option.
+> - Positional arguments are listed on the component, in `tag.positional`.
+> - The names `hugo`, `mdsvex` and `liquid` are reserved for future built-in syntaxes, so the
+>   syntaxes here would need other names.
+> - `onInsertComponent` returns an array of strings.
+
 A proof of concept of a pluggable syntax for the rich text editor of Sveltia CMS. In Sveltia CMS
 5.11, the editor locks MDX, keeps it byte for byte and edits its components through forms. Here
 the syntax is a parameter: MDX becomes the one built-in syntax, and a site registers others with
